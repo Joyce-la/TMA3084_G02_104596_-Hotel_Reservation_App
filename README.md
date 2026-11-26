@@ -4,16 +4,52 @@
 
 A new Flutter-based Hotel Reservation Application developed for TMA3084 SELab.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Guest name and phone number input
+- Check-in date selection
+- Number of guests selection
+- Room type selection (Single, Double, Family)
+- Optional breakfast selection
+- Hotel policy acceptance
+- Booking form validation
+- Expandable room information panels
+- SnackBar booking confirmation
 
-A few resources to get you started if this is your first Flutter project:
+## Technologies Used
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter
+- Dart
+- GitHub
+- GitHub Actions
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Testing
+
+The application includes 22 automated tests:
+
+- 15 unit tests
+- 7 widget tests
+
+### Code Coverage
+
+| Measurement | Result |
+|---|---:|
+| Lines Found | 151 |
+| Lines Hit | 141 |
+| Line Coverage | 93.4% |
+| Minimum Required | 60% |
+
+## CI/CD
+
+GitHub Actions automatically performs:
+
+1. Flutter dependency installation
+2. Static code analysis
+3. Automated testing
+4. Code coverage verification
+5. Coverage report artifact upload
+
+## Known Limitations
+
+- Booking information is not saved to a database.
+- The application currently provides a prototype booking flow.
