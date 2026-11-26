@@ -1,6 +1,8 @@
 # hotel_reservation_app
 
-A new Flutter project.
+[![CI](https://github.com/Joyce-la/TMA3084_G02_104596_-Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/Joyce-la/TMA3084_G02_104596_-Hotel_Reservation_App/actions/workflows/ci.yml)
+
+A new Flutter-based Hotel Reservation Application developed for TMA3084 SELab.
 
 ## Getting Started
 
