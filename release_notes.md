@@ -1,6 +1,6 @@
 ## Hotel Reservation App v0.2.0-prototype
 
-Lab 06 Lesson 08
+Milestone M2: Design and Prototype (Week 9)
 
 ### What Works
 
