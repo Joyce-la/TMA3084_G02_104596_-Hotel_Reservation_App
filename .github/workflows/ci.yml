@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # 2. Install Flutter
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 3. Install dependencies
+      - name: Install packages
+        run: flutter pub get
+
+      # 4. Analyze source code
+      - name: Analyze
+        run: flutter analyze
+
+      # 5. Run tests and generate coverage
+      - name: Run tests with coverage
+        run: flutter test --coverage
+
+      # 6. Enforce minimum 60% coverage
+      - name: Check the coverage threshold
+        run: |
+          min=60
+          total=$(awk -F: '
+            /^LF:/ { lf += $2 }
+            /^LH:/ { lh += $2 }
+            END { printf "%.1f", 100 * lh / lf }
+          ' coverage/lcov.info)
+
+          echo "Line coverage: ${total}% (minimum ${min}%)"
+
+          if awk -v c="$total" -v m="$min" \
+            'BEGIN { exit !(c >= m) }'; then
+            echo "Coverage gate passed"
+          else
+            echo "Coverage is below ${min}%"
+            exit 1
+          fi
+
+      # 7. Upload coverage report
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/lcov.info
+          retention-days: 14
