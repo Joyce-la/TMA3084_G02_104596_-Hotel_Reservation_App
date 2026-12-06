@@ -1,11 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+import 'services/reservation_repository.dart';
+import 'services/reservation_service.dart';
+import 'gemini/gemini_assistant_page.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  final ReservationRepository? reservationRepository;
+
+  const BookingFormPage({
+    super.key,
+    this.reservationRepository,
+  });
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -96,6 +105,45 @@ class _BookingFormPageState extends State<BookingFormPage>
     final checkInText = MaterialLocalizations.of(context)
         .formatShortDate(_checkIn!);
 
+    try {
+      final roomTypeText = switch (_room) {
+        RoomPreference.single => 'Single',
+        RoomPreference.doubleRoom => 'Double',
+        RoomPreference.family => 'Family',
+      };
+
+      final reservationId =
+          await (widget.reservationRepository ?? ReservationService())
+            .createReservation(
+          guestName: guest,
+          phoneNumber: _phoneController.text.trim(),
+          checkIn: _checkIn!,
+          guests: _guests.round(),
+          roomType: roomTypeText,
+          breakfast: _breakfast,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Reservation saved successfully!'),
+        ),
+      );
+
+      debugPrint('Reservation ID: $reservationId');
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save reservation: $e'),
+        ),
+      );
+
+      return;
+    }
+
     await Navigator.push<void>(
       context,
       MaterialPageRoute<void>(
@@ -107,7 +155,49 @@ class _BookingFormPageState extends State<BookingFormPage>
         ),
       ),
     );
+    if (mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    }
+  }
 
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Logout'),
+        content: const Text(
+          'Are you sure you want to log out?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to logout. Please try again.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -118,7 +208,29 @@ class _BookingFormPageState extends State<BookingFormPage>
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Book a Room'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const GeminiAssistantPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.auto_awesome),
+            tooltip: 'Gemini AI Assistant',
+          ),
+          IconButton(
+            onPressed: _logout,
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
+          ),
+        ],
+      ),
 
       body: FadeTransition(
         opacity: _entranceController,

@@ -1,6 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_reservation_app/booking_form_page.dart';
+import 'package:hotel_reservation_app/services/reservation_repository.dart';
+
+class FakeReservationRepository implements ReservationRepository {
+  @override
+  Future<String> createReservation({
+    required String guestName,
+    required String phoneNumber,
+    required DateTime checkIn,
+    required int guests,
+    required String roomType,
+    required bool breakfast,
+  }) async {
+    return 'test-reservation-id';
+  }
+}
 
 Future<void> pumpForm(WidgetTester tester) async {
   // Make the test screen tall enough to show the entire form.
@@ -9,7 +24,11 @@ Future<void> pumpForm(WidgetTester tester) async {
 
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: BookingFormPage(reservationRepository: FakeReservationRepository()),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
