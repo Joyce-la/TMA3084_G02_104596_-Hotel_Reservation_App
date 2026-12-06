@@ -1,7 +1,9 @@
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
-class GeminiService {
+import 'gemini_repository.dart';
+
+class GeminiService implements GeminiRepository {
   late final GenerativeModel _model;
 
   GeminiService() {
@@ -24,6 +26,7 @@ class GeminiService {
     );
   }
 
+  @override
   Future<String> askQuestion(String question) async {
     try {
       final response = await _model.generateContent([

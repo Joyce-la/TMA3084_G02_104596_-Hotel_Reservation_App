@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/gemini_service.dart';
+import '../services/gemini_repository.dart';
 
 class GeminiAssistantPage extends StatefulWidget {
-  const GeminiAssistantPage({super.key});
+  final GeminiRepository? geminiRepository;
+
+  const GeminiAssistantPage({
+    super.key,
+    this.geminiRepository,
+  });
 
   @override
   State<GeminiAssistantPage> createState() =>
@@ -12,7 +18,7 @@ class GeminiAssistantPage extends StatefulWidget {
 
 class _GeminiAssistantPageState
     extends State<GeminiAssistantPage> {
-  final GeminiService _geminiService = GeminiService();
+  late final GeminiRepository _geminiService;
   final TextEditingController _questionController =
       TextEditingController();
   final ScrollController _scrollController =
@@ -23,6 +29,12 @@ class _GeminiAssistantPageState
   bool _isLoading = false;
 
   final Color _primaryColor = const Color(0xFF176B67);
+
+  @override
+  void initState() {
+    super.initState();
+    _geminiService = widget.geminiRepository ?? GeminiService();
+  }
 
   @override
   void dispose() {
