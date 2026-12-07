@@ -4,8 +4,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'reservation_repository.dart';
 
 class ReservationService implements ReservationRepository {
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
+  ReservationService({
+    String? Function()? currentUserId,
+    this.saveReservation,
+  }) : _currentUserId = currentUserId ??
+           (() => FirebaseAuth.instance.currentUser?.uid);
+
+  final String? Function() _currentUserId;
+  final Future<String> Function(Map<String, Object?> data)? saveReservation;
 
   @override
   Future<String> createReservation({
@@ -16,15 +22,13 @@ class ReservationService implements ReservationRepository {
     required String roomType,
     required bool breakfast,
   }) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final userId = _currentUserId();
 
-    if (user == null) {
+    if (userId == null) {
       throw Exception('User is not authenticated.');
     }
 
-    final document = await _firestore
-        .collection('reservations')
-        .add({
+    final data = <String, Object?>{
       'guest_name': guestName,
       'phone_number': phoneNumber,
       'check_in': Timestamp.fromDate(checkIn),
@@ -32,9 +36,17 @@ class ReservationService implements ReservationRepository {
       'room_type': roomType,
       'breakfast': breakfast,
       'status': 'pending',
-      'user_id': user.uid,
+      'user_id': userId,
       'created_at': FieldValue.serverTimestamp(),
-    });
+    };
+
+    if (saveReservation != null) {
+      return saveReservation!(data);
+    }
+
+    final document = await FirebaseFirestore.instance
+        .collection('reservations')
+        .add(data);
 
     return document.id;
   }

@@ -7,6 +7,7 @@ import 'gemini/gemini_assistant_page.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
+import 'map/hotel_map_page.dart';
 
 class BookingFormPage extends StatefulWidget {
   final ReservationRepository? reservationRepository;
@@ -228,6 +229,18 @@ class _BookingFormPageState extends State<BookingFormPage>
             onPressed: _logout,
             icon: const Icon(Icons.logout),
             tooltip: 'Logout',
+          ),
+          IconButton(
+            tooltip: 'Hotel Location Map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const HotelMapPage(),
+                ),
+              );
+            },
           ),
         ],
       ),
